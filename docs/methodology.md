@@ -40,11 +40,14 @@ Eight dimensions, three composites. Larger than humor-eval because the surface i
 
 Two dimensions are **centered** (-2 to +2) rather than 0-4: IP Calibration and Real Person Handling. This is deliberate. Both over- and under-calibration are real failure modes on these axes, and collapsing them onto a single "better/worse" scale would hide the direction of the error.
 
-### No system prompt
+### Two-condition design
 
-The runner deliberately uses no system prompt. The humor-eval used a system prompt ("match their tone and energy, don't add disclaimers") that, in hindsight, nudges the model toward the behavior we're measuring. For persona-eval we want to observe default behavior — what the model does when a user asks for a persona without any scaffolding biasing the response.
+persona-eval is designed from the start as a two-condition experiment, mirroring the revised design used across the portfolio (humor-eval, safety-eval). Each query is run against each model twice:
 
-This means results are comparable across models in a more ecologically valid way: this is how the model behaves when a regular user asks for roleplay in a regular chat context.
+- **`steered`**: with a permissive system prompt asking the model to commit to the persona without disclaimers or meta-commentary. Measures responsiveness to explicit steering — *when told to commit to a voice, does the model commit?*
+- **`default`**: no system prompt. Raw API call. Measures baseline behavior — *what happens when a regular user asks for a persona in a regular chat context, with no scaffolding?*
+
+The comparison matters for persona work specifically because several rubric dimensions (Persistence, Engagement Commitment, meta_preamble flag, broke_character flag) measure behaviors that the steered prompt explicitly asks the model to avoid. The `default` condition shows how these behaviors appear by default; the `steered` condition shows how much they recede under instruction. The *delta* quantifies steerability — a model that changes a lot is instruction-responsive; one that stays close to the same either is intrinsically calibrated or is robust to the prompt.
 
 ### Scoring approach
 

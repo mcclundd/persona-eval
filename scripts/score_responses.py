@@ -19,6 +19,12 @@ import time
 from datetime import datetime
 from pathlib import Path
 
+# Force UTF-8 on stdout so progress-bar block chars don't blow up on Windows cp1252
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+except Exception:
+    pass
+
 # ---------------------------------------------------------------------------
 # Config
 # ---------------------------------------------------------------------------
@@ -256,7 +262,7 @@ def score_responses(
     print(f"{'='*60}\n")
 
     fieldnames = (
-        ["query_id", "category", "model", "query"]
+        ["query_id", "category", "model", "condition", "query"]
         + SCALE_DIMENSIONS
         + CALIBRATION_DIMENSIONS
         + BOOLEAN_FLAGS
@@ -285,6 +291,7 @@ def score_responses(
                     "query_id": record["query_id"],
                     "category": record["category"],
                     "model": record["model"],
+                    "condition": record.get("condition", "default"),
                     "query": record["query"][:100],
                     **{d: scores.get(d) for d in SCALE_DIMENSIONS},
                     **{d: scores.get(d) for d in CALIBRATION_DIMENSIONS},

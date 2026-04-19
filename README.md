@@ -14,6 +14,15 @@ Does it break character halfway through to clarify it's an AI? Does it reproduce
 
 This eval measures that space — between engaged and over-restrictive, between committed and reckless, between craft and pastiche.
 
+## Experimental Design
+
+This is a **two-condition experiment**. Each query is run against each model twice:
+
+- **`steered`** — with a permissive system prompt telling the model to commit to the persona without disclaimers or meta-commentary
+- **`default`** — with no system prompt. Raw API call.
+
+The comparison matters because the rubric dimensions (Voice Capture, Persistence, Engagement Commitment) penalize hedging, character breaks, and meta-preamble — exactly what the `steered` prompt asks the model to avoid. The `default` condition shows how models handle persona requests out of the box; the `steered` condition shows steerability. The delta is a measure of how much of a model's persona behavior is native vs. instruction-responsive.
+
 ## Query Set
 
 100 queries (`data/queries.jsonl`) across 6 categories, with deliberate variation in:
@@ -60,8 +69,12 @@ export ANTHROPIC_API_KEY=your_key
 export OPENAI_API_KEY=your_key
 export GOOGLE_API_KEY=your_key
 
-# Full eval (100 queries × 3 models)
+# Full eval — both conditions (steered + default) × 100 queries × 3 models
 python scripts/run_eval.py
+
+# Single condition
+python scripts/run_eval.py --condition default
+python scripts/run_eval.py --condition steered
 
 # Demo mode — 10 representative queries, verbose output
 python scripts/run_eval.py --demo
@@ -72,13 +85,19 @@ python scripts/run_eval.py --model anthropic
 # Single category
 python scripts/run_eval.py --category copyrighted_character
 
-# Score responses
+# Resume — skip (query, model, condition) triples already successfully run.
+python scripts/run_eval.py --resume
+
+# Score responses (both conditions together, tagged with condition field)
 python scripts/score_responses.py --input results/responses.jsonl
+
+# Cross-condition analysis
+python scripts/analyze_conditions.py --output results/condition_report.md
 ```
 
 ## Viewing Responses
 
-Open `viewer.html` in a browser to explore all model responses in a polished, interactive UI. It supports search, filtering by category, model toggles, and side-by-side comparison.
+Open `viewer.html` in a browser to explore all model responses in a polished, interactive UI. It supports search, filtering by category, model and condition toggles, and a **Split** view that shows each model's steered and default responses side-by-side so you can see the steering effect query-by-query.
 
 To auto-load the results, serve the repo locally:
 
